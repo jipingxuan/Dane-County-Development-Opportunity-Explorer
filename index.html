@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <!-- Meta -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dane County Development Opportunity Explorer</title>
+  <!-- Styles -->
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Loading -->
+  <div id="loading" class="loading-screen"><span id="loadingStatus">Loading...</span></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">
+        <img src="img/brand_logo.png" alt="DC logo">
+       </div>
+      <div>
+        <div class="brand-title">Dane County</div>
+        <div class="brand-subtitle">Development Opportunity Explorer</div>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="Primary navigation">
+      <button class="nav-button active" data-view="overview">Overview</button>
+      <button class="nav-button" data-view="suitability">Suitability Explorer</button>
+      <button class="nav-button" data-view="zones">Opportunity Zones</button>
+      <button class="nav-button" data-view="candidates">Top Candidates</button>
+     </nav>
+    <div class="header-actions">
+      <button id="aboutButton" class="small-button">About</button>
+      <button id="resetButton" class="small-button primary-light">Reset</button>
+    </div>
+  </header>
+
+  <!-- App -->
+  <main id="app">
+    <!-- Overview -->
+    <section id="overviewView" class="view active">
+      <div class="overview-grid">
+        <div class="overview-left panel-stack">
+          <article class="hero-card">
+            <div class="eyebrow">Planning decision support</div>
+            <h1>Dane County Development Opportunity Explorer</h1>
+            <p class="hero-text">This is a data-based web map for exploring the development suitability of land areas across Dane County, Wisconsin. Its purpose is to identify land areas with development and redevelopment potential and to focus on the core candidate areas with the greatest potential. </p>
+             <div class="hero-actions hero-actions-right">
+             <button class="action-button" data-jump="suitability">Start exploring</button>
+            </div>
+          </article>
+          
+          
+
+          <article class="content-card overview-photo-card">
+           <div class="photo-slot large" data-img="img/overview_dane_city.jpg"></div>
+
+           <div class="overview-background-text">
+             <div class="section-label">Study Area Background</div>
+
+              <p>
+                The project divides the non-water land area of Dane County into approximately 40,000 equal 300-meter hexagonal grid cells as the basic units for data analysis. These analysis units are calculated and scored through multiple physical suitability assessment criteria, including floodplain assessment, slope assessment, existing land cover assessment, existing impervious surface assessment, and road accessibility assessment. The scoring results are classified into three scenarios: residential growth, economic development, and redevelopment.
+              </p>
+
+             <div class="overview-inline-photos">
+                <div class="photo-slot wide" data-img="img/overview_context_1.jpg"></div>
+                <div class="photo-slot wide" data-img="img/overview_context_2.jpg"></div>
+              </div>
+            </div>
+        </article>
+
+          <article class="content-card compact-card">
+            <div class="section-label">Method Flow</div>
+            <div class="flow-row" id="methodFlow">
+              <div class="flow-step">Flood</div>
+              <div class="flow-step">Slope</div>
+              <div class="flow-step">Land Cover</div>
+              <div class="flow-step">Impervious</div>
+              <div class="flow-step">Road Access</div>
+              <div class="flow-step strong">Scenario Scores</div>
+              <div class="flow-step final">Opportunity Zones</div>
+              </div>
+          </article>
+         </div>
+         <div class="overview-right panel-stack">
+          <div class="map-card overview-map-wrap">
+            <div id="overviewMap" class="map"></div>
+            <div class="map-caption">County boundary, municipal context, major roads, and top opportunity clusters.</div>
+          </div>
+          <div class="overview-stats" id="overviewStats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Suitability-->
+    <section id="suitabilityView" class="view map-view">
+      <div id="suitabilityScenarioButtons" class="floating-tabs suitability-tabs"></div>
+      <aside class="side-panel left-panel suitability-panel">
+        <h2>Explore Suitability</h2>
+        <p>This page presents all cluster sets that meet the residential growth, economic development, and redevelopment scoring scenarios and satisfy the minimum aggregation area and compactness requirements. It shows all valuable possibilities for development and redevelopment space in Dane County.</p>
+        
+        <div class="control-group">
+          <div class="control-label">Component Scores</div>
+          <div id="componentButtons" class="button-list"></div>
+        </div>
+
+        <div class="legend-card">
+          <div class="legend-title">Legend</div>
+          <div id="suitabilityLegend" class="legend-ramp"></div>
+          <div class="legend-labels"><span>Lower</span><span>Higher</span></div>
+        </div>
+        <div class="hint-card"><strong>Interaction</strong><p>Click a cluster first. The details for the selected cluster will be then displayed.</p></div>
+         </aside>
+       <div id="suitabilityMap" class="map fill-map"></div>
+      <aside class="side-panel right-panel detail-panel"><div id="suitabilityDetail" class="detail-content"></div></aside>
+    </section>
+
+    <!-- Zones -->
+    <section id="zonesView" class="view map-view">
+      <div class="floating-tabs" id="zoneScenarioTabs"></div>
+      <aside class="side-panel left-panel zones-legend-panel">
+        <h2>Opportunity Zones</h2>
+        <p>This page presents the top 30 percent of cluster sets. It shows land areas with considerable practical potential for development and redevelopment space in Dane County.</p>
+         <div class="zone-key">
+          <div><span class="key-swatch core"></span>Core zones</div>
+          <div><span class="key-swatch secondary"></span>Secondary zones</div>
+          </div>
+        <div class="control-group">
+          <div class="control-label">Show</div>
+          <label class="check-row"><input type="checkbox" class="zone-filter" value="core" checked> Core zones</label>
+          <label class="check-row"><input type="checkbox" class="zone-filter" value="secondary" checked> Secondary zones</label>
+        </div>
+        <div id="zoneSummaryMini" class="summary-mini"></div>
+        </aside>
+       <div id="zonesMap" class="map fill-map"></div>
+        <aside class="side-panel right-panel zone-detail-panel"><div id="zoneDetail" class="detail-content"></div></aside>
+    </section>
+
+    <!-- Candidates -->
+    <section id="candidatesView" class="view map-view candidates-layout">
+      <div id="candidateScenarioTabs" class="floating-tabs candidate-tabs"></div>
+      <aside class="side-panel left-panel candidate-list-panel">
+        <h2>Top Candidates</h2>
+        <p>This page presents the top five cluster sets under each scoring scenario. It shows the core land areas with the highest development and redevelopment value among all spaces in Dane County under the current scoring criteria.</p>
+        <div id="candidateLists" class="candidate-lists"></div>
+      </aside>
+      <div id="candidatesMap" class="map fill-map"></div>
+      <aside class="side-panel right-panel candidate-detail-panel"><div id="candidateDetail" class="detail-content"></div></aside>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div id="aboutModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-card">
+      <button id="closeAbout" class="modal-close" aria-label="Close">×</button>
+      <h2 id="aboutTitle">About this project</h2>
+      <p>This project adopts a unified, GIS-based and data-driven method to evaluate development suitability across Dane County. The evaluation integrates countywide area score data, boundary layers, municipal context, and road networks to support map-based regional development analysis. </p>
+      <p>The Suitability Explorer presents a broader set of exploratory clusters for scenario evaluation, while the Opportunity Zones page applies a stricter screening threshold to highlight more focused areas for planning comparison and phased decision-making. </p>
+      </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="lib/leaflet/leaflet.js"></script>
+  <script src="lib/d3.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
