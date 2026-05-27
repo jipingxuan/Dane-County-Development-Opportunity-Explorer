@@ -430,6 +430,7 @@ function initUi() {
   });
   document.getElementById('aboutButton').addEventListener('click',
   ()=>document.getElementById('aboutModal').classList.remove('hidden'));
+  initIntroModal();
   document.getElementById('closeAbout').addEventListener('click',
   ()=>document.getElementById('aboutModal').classList.add('hidden'));
   document.getElementById('aboutModal').addEventListener('click',
@@ -438,8 +439,23 @@ function initUi() {
   document.querySelectorAll('.zone-filter').forEach(i=>i.addEventListener('change',
   syncFilters));
   initPhotos();
+  initResizeHandler();
   renderButtons();
 
+}
+
+function initResizeHandler() {
+  let resizeTimer = null;
+
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+
+    resizeTimer = setTimeout(() => {
+      Object.values(maps).forEach(map => {
+        map.invalidateSize();
+      });
+    }, 160);
+  });
 }
 
 // scenario button UI
@@ -582,6 +598,27 @@ function resetState() {
   Object.values(maps).forEach(m=>m.setView(CONFIG.center,
   CONFIG.countyZoom));
 
+}
+
+function initIntroModal() {
+  const modal=document.getElementById('introModal');
+  const close=document.getElementById('closeIntro');
+
+  if(!modal) return;
+
+  const hideIntro=()=> {
+    modal.classList.add('hidden');
+  };
+
+  if(close) {
+    close.addEventListener('click',
+    hideIntro);
+  }
+
+  modal.addEventListener('click',
+  event=> {
+    if(event.target.id==='introModal') hideIntro();
+  });
 }
 
 // img background setup
@@ -1011,15 +1048,24 @@ function renderCandidateDetail() {
 function selectCandidate(zoneId) {
   const z=data.zonesById.get(zoneId);
   if(!z) return;
+
   state.selectedCandidate=z;
   state.scenario=z.properties.scenario;
-  maps.candidates.fitBounds(L.geoJSON(z).getBounds(),
-  {
-    padding:CONFIG.boundsPad,
-    maxZoom:CONFIG.zoneZoom
-  });
-  renderCandidates();
 
+  const bounds=L.geoJSON(z).getBounds();
+  const currentZoom=maps.candidates.getZoom();
+
+  if(currentZoom<CONFIG.zoneZoom) {
+    maps.candidates.fitBounds(bounds,
+    {
+      padding:CONFIG.boundsPad,
+      maxZoom:CONFIG.zoneZoom
+    });
+  } else {
+    maps.candidates.panTo(bounds.getCenter());
+  }
+
+  renderCandidates();
 }
 
 // search
@@ -1101,22 +1147,30 @@ function selectZone(feature, map, source, skipZoom=false) {
   state.selectedHex=null;
   state.scenario=feature.properties.scenario;
   state.variable=VARIABLES[state.variable].scenario?SCENARIOS[state.scenario].scoreField:state.variable;
-  if(!skipZoom) {
-    const b=L.geoJSON(feature).getBounds();
-    map.fitBounds(b,
-    {
-      padding:CONFIG.boundsPad,
-      maxZoom:CONFIG.zoneZoom
-    });
-    setTimeout(()=>map.setZoom(Math.max(map.getZoom(),
-    CONFIG.zoneZoom)),
-    120);
 
+  if(!skipZoom) {
+    const bounds=L.geoJSON(feature).getBounds();
+    const currentZoom=map.getZoom();
+
+    if(currentZoom<CONFIG.zoneZoom) {
+      map.fitBounds(bounds,
+      {
+        padding:CONFIG.boundsPad,
+        maxZoom:CONFIG.zoneZoom
+      });
+
+      setTimeout(()=>map.setZoom(Math.max(map.getZoom(),
+      CONFIG.zoneZoom)),
+      120);
+    } else {
+      map.panTo(bounds.getCenter());
+    }
   }
+
   if(source==='suitability') renderSuitability();
   if(source==='zones') renderZones();
-
 }
+
 // hex selection
 function selectHex(feature, layer, map) {
   state.selectedHex=feature;
